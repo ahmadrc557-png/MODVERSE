@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101018">
+  <title>MODVERSE — Bedrock Add-ons</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--bg:#0b0b12;--panel:#141420;--panel2:#1b1b2a;--line:#29293b;--muted:#a5a5bb;--text:#f6f5ff;--purple:#9565ff;--purple2:#6d42df;--red:#ff657a}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#29204b 0,transparent 45%),var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+    button,input,textarea{font:inherit}button{cursor:pointer;border:0}a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:0 20px}
+    header{position:sticky;top:0;z-index:10;background:#0b0b12eF;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+    .nav{height:72px;display:flex;align-items:center;gap:24px}.brand{font-weight:800;font-size:23px;letter-spacing:1.5px;text-decoration:none}.brand span{color:var(--purple)}
+    .navlinks{display:flex;gap:20px;margin-left:auto;color:var(--muted);font-size:14px}.navlinks a{text-decoration:none}.navlinks a:hover{color:white}
+    .btn{padding:11px 16px;border-radius:12px;background:var(--purple);color:white;font-weight:700}.btn:hover{background:var(--purple2)}.btn.ghost{background:var(--panel2);border:1px solid var(--line)}.btn.danger{background:#52202d;color:#ffdce2}.btn:disabled{opacity:.5;cursor:not-allowed}
+    .hero{padding:70px 0 38px;text-align:center}.eyebrow{color:#c3afff;text-transform:uppercase;letter-spacing:3px;font-size:11px;font-weight:800}.hero h1{font-size:clamp(38px,7vw,70px);line-height:1.02;margin:16px 0}.hero h1 span{background:linear-gradient(90deg,#fff,#b99cff);-webkit-background-clip:text;color:transparent}.hero p{color:var(--muted);max-width:600px;margin:0 auto 25px;line-height:1.7}
+    .searchrow{display:flex;gap:10px;max-width:650px;margin:26px auto}.field{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 14px;color:var(--text);outline:none}.field:focus{border-color:var(--purple)}textarea.field{min-height:105px;resize:vertical}
+    .sectionhead{display:flex;align-items:center;justify-content:space-between;margin:34px 0 18px}.sectionhead h2{margin:0;font-size:22px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding-bottom:80px}
+    .card{background:linear-gradient(160deg,#191927,#11111b);border:1px solid var(--line);border-radius:18px;overflow:hidden}.cover{width:100%;height:175px;object-fit:cover;background:#252238;display:block}.cardbody{padding:16px}.card h3{margin:0 0 8px;font-size:17px}.card p{color:var(--muted);font-size:13px;line-height:1.55;min-height:40px;white-space:pre-wrap;overflow-wrap:anywhere}.meta{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;margin:13px 0}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions .btn{font-size:12px;padding:9px 12px}.empty{grid-column:1/-1;text-align:center;padding:55px 15px;border:1px dashed var(--line);border-radius:18px;color:var(--muted)}
+    .fab{position:fixed;right:25px;bottom:25px;width:60px;height:60px;border-radius:50%;font-size:32px;box-shadow:0 12px 35px #0008;z-index:8}
+    .modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}.modal.open{display:flex}.dialog{width:min(560px,100%);max-height:90vh;overflow:auto;background:#151522;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 20px 80px #0009}.dialog h2{margin:0 0 16px}.form{display:grid;gap:12px}.row{display:flex;gap:10px}.row>*{flex:1}.close{float:right;background:transparent;color:var(--muted);font-size:24px}.hint{font-size:12px;color:var(--muted);line-height:1.5}.status{padding:11px 13px;border-radius:10px;background:#24243a;color:#ddd;font-size:13px;margin:12px 0}.status.error{background:#421f2a;color:#ffdce2}.status.ok{background:#173529;color:#c7ffe1}
+    footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-size:12px}.hidden{display:none!important}
+    @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.navlinks{display:none}.hero{padding-top:48px}}
+    @media(max-width:560px){.grid{grid-template-columns:1fr}.cover{height:200px}.nav{height:64px}.hero p{font-size:14px}.fab{right:18px;bottom:18px}}
+  </style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="brand" href="#">MOD<span>VERSE</span></a>
+  <nav class="navlinks"><a href="#mods">Explore</a><a href="#about">About</a></nav>
+  <div id="accountArea" style="display:flex;gap:8px;align-items:center;margin-left:auto">
+    <button class="btn ghost" id="loginBtn">Log in</button><button class="btn" id="signupBtn">Sign up</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">Minecraft Bedrock Community</div>
+    <h1>Discover. Create. <span>Share.</span></h1>
+    <p>Explore community-made add-ons for Minecraft Bedrock. Publish your own creations and share them with players.</p>
+    <div class="searchrow"><input id="search" class="field" placeholder="Search add-ons..." aria-label="Search add-ons"><button class="btn" id="searchBtn">Search</button></div>
+  </section>
+  <section id="mods">
+    <div class="sectionhead"><h2>Latest Add-ons</h2><span class="muted" id="count">0 add-ons</span></div>
+    <div class="grid" id="modGrid"><div class="empty">Connect the database to load community add-ons.</div></div>
+  </section>
+  <section id="about" style="padding:0 0 55px">
+    <div class="card" style="padding:22px"><h2 style="margin:0 0 8px">About MODVERSE</h2><p class="muted" style="line-height:1.7;margin:0">MODVERSE is a community platform dedicated to Minecraft Bedrock add-ons. Share your add-ons, discover new creations, and credit their creators. Always check the creator's download page and the add-on's compatibility before installing.</p></div>
+  </section>
+</main>
+<footer><div class="wrap">© <span id="year"></span> MODVERSE · Created by Ahmed · Minecraft Bedrock only</div></footer>
+<button class="btn fab hidden" id="publishFab" title="Publish an add-on" aria-label="Publish an add-on">+</button>
+
+<div class="modal" id="authModal"><div class="dialog"><button class="close" data-close="authModal">×</button><h2 id="authTitle">Log in</h2>
+  <form class="form" id="authForm"><input class="field" id="authEmail" type="email" placeholder="Email address" required><input class="field" id="authPassword" type="password" placeholder="Password (at least 6 characters)" minlength="6" required><button class="btn" id="authSubmit">Log in</button><p class="hint" id="authSwitch">New here? <a href="#" id="switchAuth">Create an account</a></p></form><div id="authMessage"></div>
+</div></div>
+
+<div class="modal" id="publishModal"><div class="dialog"><button class="close" data-close="publishModal">×</button><h2 id="publishTitle">Publish an add-on</h2>
+  <form class="form" id="publishForm">
+    <input class="field" id="modName" maxlength="80" placeholder="Add-on name" required>
+    <input class="field" id="modImage" type="url" placeholder="Image URL (https://...)" required>
+    <textarea class="field" id="modDescription" maxlength="1200" placeholder="Description" required></textarea>
+    <input class="field" id="modDownload" type="url" placeholder="Download URL (https://...)" required>
+    <button class="btn" type="submit" id="publishSubmit">Publish now</button>
+    <p class="hint">Only publish add-ons you created or have permission to share. Use safe, trusted download links.</p>
+  </form><div id="publishMessage"></div>
+</div></div>
+
+<script>
+(() => {
+  const SUPABASE_URL = "PASTE_YOUR_SUPABASE_PROJECT_URL_HERE";
+  const SUPABASE_ANON_KEY = "PASTE_YOUR_SUPABASE_ANON_KEY_HERE";
+  const OWNER_EMAIL = "ahmadrc557@gmail.com";
+  const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith("PASTE_");
+  const db = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+  const $ = id => document.getElementById(id);
+  let currentUser = null, authMode = "login", editingId = null, allMods = [];
+  $("year").textContent = new Date().getFullYear();
+
+  function message(id, text, kind="") { const el=$(id); el.className="status "+kind; el.textContent=text; }
+  function openModal(id){$(id).classList.add("open")}
+  function closeModal(id){$(id).classList.remove("open")}
+  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>closeModal(b.dataset.close));
+  document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")}));
+  function setAuthUI(){
+    $("accountArea").innerHTML = currentUser
+      ? `<span class="muted" style="font-size:12px;max-width:145px;overflow:hidden;text-overflow:ellipsis">${escapeHtml(currentUser.email)}</span><button class="btn ghost" id="logoutBtn">Log out</button>`
+      : `<button class="btn ghost" id="loginBtn">Log in</button><button class="btn" id="signupBtn">Sign up</button>`;
+    $("loginBtn")?.addEventListener("click",()=>showAuth("login"));
+    $("signupBtn")?.addEventListener("click",()=>showAuth("signup"));
+    $("logoutBtn")?.addEventListener("click",async()=>{await db.auth.signOut();});
+    $("publishFab").classList.toggle("hidden",!currentUser);
+  }
+  function escapeHtml(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  function showAuth(mode){authMode=mode;$("authTitle").textContent=mode==="login"?"Log in":"Create an account";$("authSubmit").textContent=mode==="login"?"Log in":"Create account";$("authSwitch").innerHTML=mode==="login"?'New here? <a href="#" id="switchAuth">Create an account</a>':'Already registered? <a href="#" id="switchAuth">Log in</a>';$("authMessage").innerHTML="";openModal("authModal");$("switchAuth").onclick=e=>{e.preventDefault();showAuth(authMode==="login"?"signup":"login")};}
+  $("loginBtn").onclick=()=>showAuth("login");$("signupBtn").onclick=()=>showAuth("signup");
+  $("authForm").onsubmit=async e=>{e.preventDefault();if(!db){message("authMessage","Database is not connected yet. Follow SETUP.md first.","error");return;}
+    const email=$("authEmail").value.trim(),password=$("authPassword").value;
+    const res=authMode==="login"?await db.auth.signInWithPassword({email,password}):await db.auth.signUp({email,password});
+    if(res.error){message("authMessage",res.error.message,"error");return;}
+    message("authMessage",authMode==="login"?"Signed in successfully.":"Account created. Check your email if confirmation is enabled.","ok");
+    if(authMode==="login")closeModal("authModal");
+  };
+  $("publishFab").onclick=()=>{editingId=null;$("publishTitle").textContent="Publish an add-on";$("publishSubmit").textContent="Publish now";$("publishForm").reset();$("publishMessage").innerHTML="";openModal("publishModal")};
+  $("publishForm").onsubmit=async e=>{e.preventDefault();if(!db||!currentUser)return message("publishMessage","Please connect the database and sign in.","error");
+    const payload={name:$("modName").value.trim(),image_url:$("modImage").value.trim(),description:$("modDescription").value.trim(),download_url:$("modDownload").value.trim(),user_id:currentUser.id};
+    const result=editingId?await db.from("mods").update({name:payload.name,image_url:payload.image_url,description:payload.description,download_url:payload.download_url}).eq("id",editingId):await db.from("mods").insert(payload);
+    if(result.error){message("publishMessage",result.error.message,"error");return;}
+    closeModal("publishModal");await loadMods();
+  };
+  async function loadMods(){
+    if(!db){$("modGrid").innerHTML='<div class="empty">Database setup needed. Open SETUP.md and follow the steps to connect Supabase.</div>';return;}
+    const {data,error}=await db.from("mods").select("id,name,image_url,description,download_url,user_id,created_at").order("created_at",{ascending:false});
+    if(error){$("modGrid").innerHTML=`<div class="empty">${escapeHtml(error.message)}</div>`;return;}
+    allMods=data||[];renderMods();
+  }
+  function renderMods(){
+    const q=$("search").value.trim().toLowerCase(),mods=allMods.filter(m=>(m.name+" "+m.description).toLowerCase().includes(q));
+    $("count").textContent=`${mods.length} add-on${mods.length===1?"":"s"}`;
+    if(!mods.length){$("modGrid").innerHTML='<div class="empty">No add-ons found. Be the first to publish one!</div>';return;}
+    $("modGrid").innerHTML=mods.map(m=>{
+      const owner=currentUser&&currentUser.email.toLowerCase()===OWNER_EMAIL.toLowerCase(),mine=currentUser&&currentUser.id===m.user_id;
+      return `<article class="card"><img class="cover" src="${escapeHtml(m.image_url)}" alt="${escapeHtml(m.name)}" loading="lazy" onerror="this.style.opacity=.25"><div class="cardbody"><h3>${escapeHtml(m.name)}</h3><p>${escapeHtml(m.description)}</p><div class="meta"><span>${new Date(m.created_at).toLocaleDateString()}</span><span>${mine?"Your add-on":"Community add-on"}</span></div><div class="actions"><a class="btn" href="${escapeHtml(m.download_url)}" target="_blank" rel="noopener noreferrer">Download</a>${mine||owner?`<button class="btn ghost" data-edit="${m.id}">Edit</button><button class="btn danger" data-delete="${m.id}">Delete</button>`:""}</div></div></article>`;
+    }).join("");
+    document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editMod(b.dataset.edit));
+    document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>deleteMod(b.dataset.delete));
+  }
+  function editMod(id){const m=allMods.find(x=>x.id===id);if(!m)return;editingId=id;$("publishTitle").textContent="Edit add-on";$("publishSubmit").textContent="Save changes";$("modName").value=m.name;$("modImage").value=m.image_url;$("modDescription").value=m.description;$("modDownload").value=m.download_url;$("publishMessage").innerHTML="";openModal("publishModal")}
+  async function deleteMod(id){if(!confirm("Delete this add-on? This cannot be undone."))return;const {error}=await db.from("mods").delete().eq("id",id);if(error)alert(error.message);else await loadMods();}
+  $("search").addEventListener("input",renderMods);$("searchBtn").onclick=renderMods;
+  async function init(){
+    if(!db){setAuthUI();await loadMods();return;}
+    const {data}=await db.auth.getSession();currentUser=data.session?.user||null;setAuthUI();await loadMods();
+    db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;setAuthUI();loadMods()});
+  }
+  init();
+})();
+</script>
+</body>
+</html>
